@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Forms/">
+    <Project Path="Forms/Arctos.Forms.MudBlazor/Arctos.Forms.MudBlazor.csproj" />
+    <Project Path="Forms/Arctos.Forms.Wpf/Arctos.Forms.Wpf.csproj" />
+    <Project Path="Forms/Arctos.Forms/Arctos.Forms.csproj" />
+  </Folder>
+  <Project Path="Arctos.History/Arctos.History.csproj" />
+  <Project Path="Arctos.Shell/Arctos.Shell.csproj" />
+  <Project Path="Arctos.TimeData/Arctos.TimeData.csproj" />
+  <Project Path="Arctos.Wpf.Charts/Arctos.Wpf.Charts.csproj" />
+  <Project Path="Arctos.Wpf.Inputs/Arctos.Wpf.Inputs.csproj" />
+  <Project Path="Arctos.Wpf.OpenTk/Arctos.Wpf.OpenTk.csproj" />
+  <Project Path="Arctos.Wpf/Arctos.Wpf.csproj" />
+  <Project Path="Arctos/Arctos.csproj" />
+</Solution>
