@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 
-namespace Arctos.Shell.Messages.Resources
+namespace Arctos.Shell.Selectors
 {
   public class MenuItemContainerTemplateSelector : ItemContainerTemplateSelector
   {
