@@ -9,6 +9,8 @@
 <MudContainer MaxWidth="MaxWidth.Large" Class="py-8">
     <MudText Typo="Typo.h4" GutterBottom="true">Arctos Forms brush editor</MudText>
     <MudText Typo="Typo.body1" Class="mb-4">This harness exercises the MudBlazor adapter against the same portable contract as WPF.</MudText>
+    <MudText>Focus a brush button and use Ctrl+C / Ctrl+V. Picker Copy/Paste changes the draft only; Cancel must produce no committed change. Clipboard access needs HTTPS or localhost and browser permission.</MudText>
+    <MudTextField T="string" Label="Clipboard scratchpad (normal text shortcuts)" @bind-Value="_clipboardSample" HelperText="@("Try #12345678, a full gradient, @Missing, or malformed text.")" Class="mb-4" />
     <MudSwitch T="bool" Value="_darkMode" ValueChanged="SetTheme" Color="Color.Primary">Dark mode</MudSwitch>
     <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="RefreshPalette" Class="mb-5">Replace palette (Light / Dark)</MudButton>
 
@@ -39,6 +41,7 @@
     private readonly List<string> _events = [];
     private bool _darkPalette;
     private bool _darkMode;
+    private string _clipboardSample = "#12345678";
     private readonly BrushInputOptions _brushOptions = new() { MaximumRadialViewRange = 4 };
 
     private void SetTheme(bool dark)
@@ -55,6 +58,8 @@
     {
         _inputs.Add(Create("Named palette brush", "@Surface", InputBrushKinds.All));
         _inputs.Add(Create("Solid-only property", "@AccentSolid", InputBrushKinds.Named | InputBrushKinds.Solid));
+        _inputs.Add(Create("Alpha colour", "#33669980", InputBrushKinds.All));
+        _inputs.Add(Create("Literal-only target", "#FFFFFFFF", InputBrushKinds.All & ~InputBrushKinds.Named));
         _inputs.Add(Create("Linear gradient", "linear(0,0.5,1,0.5;0:#1E90FFFF;1:#C71585FF)", InputBrushKinds.All));
         _inputs.Add(Create("Radial gradient", "radial(0.5,0.5,0.5,0.5;0:#FFFFFFFF;1:#4169E100)", InputBrushKinds.All));
         _inputs.Add(Create("Angular gradient", "angular(0.5,0.5,0,360;0:#FF0000FF;0.333333:#00FF00FF;0.666667:#0000FFFF;1:#FF0000FF)", InputBrushKinds.All));

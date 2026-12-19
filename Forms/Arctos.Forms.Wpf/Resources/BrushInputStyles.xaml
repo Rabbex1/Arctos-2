@@ -3,6 +3,8 @@
                     xmlns:local="clr-namespace:Arctos.Forms.Wpf">
     <local:InputColorValueConverter x:Key="BrushInputColourConverter" />
     <Style x:Key="BrushInputButtonStyle" TargetType="Button">
+        <Setter Property="local:BrushClipboardAdapter.Enabled" Value="True" />
+        <Setter Property="ToolTip" Value="Click to edit. Ctrl+C copies the brush; Ctrl+V pastes a brush." />
         <Setter Property="Background"><Setter.Value><SolidColorBrush Color="{Binding EditorBackground, Converter={StaticResource BrushInputColourConverter}}" /></Setter.Value></Setter>
         <Setter Property="Foreground"><Setter.Value><SolidColorBrush Color="{Binding EditorForeground, Converter={StaticResource BrushInputColourConverter}}" /></Setter.Value></Setter>
         <Setter Property="BorderBrush" Value="#888888" />

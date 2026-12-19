@@ -9,6 +9,8 @@
         <StackPanel>
             <TextBlock Text="Arctos Forms brush editor" FontSize="24" FontWeight="SemiBold" />
             <TextBlock Text="Open each row to test named references, solid colors, gradients, restrictions, clear, accept, and cancel." Margin="0,4,0,14" />
+            <TextBlock Text="Focus a brush button and use Ctrl+C / Ctrl+V. Picker Copy/Paste edits the draft; verify Cancel produces no committed change. Scratchpad below uses normal text shortcuts." TextWrapping="Wrap" Margin="0,0,0,6" />
+            <TextBox Text="#12345678" ToolTip="Clipboard scratchpad: copy this alpha colour, a gradient string, @Missing, or malformed text to test paste validation." Margin="0,0,0,8" />
             <StackPanel Orientation="Horizontal">
                 <CheckBox Content="Dark mode" VerticalAlignment="Center" Margin="0,0,12,0" Checked="ThemeChanged" Unchecked="ThemeChanged" />
                 <Button Content="Replace palette (Light / Dark)" Click="RefreshPalette_Click" Padding="12,5" Margin="0,0,8,0" />

@@ -4,9 +4,15 @@
 @implements IDisposable
 
 <div class="arctos-brush-input">
+    <BrushClipboardScope @key="Input" Input="Input" Compact="true" Paste="PasteCompact" Message="ClipboardMessage">
     <MudButton Variant="Variant.Outlined" FullWidth="true" Style="@EditorStyle" Disabled="@(Input.IsReadOnly || !Input.IsEnabled)" OnClick="OpenEditor">
         <div class="arctos-brush-summary"><span class="arctos-brush-preview" style="@PreviewStyle(Input.Value)"></span><span>@Input.DisplayDescription</span></div>
     </MudButton>
+    </BrushClipboardScope>
+    @if (!Input.IsEditing && !string.IsNullOrEmpty(_clipboardMessage))
+    {
+        <div role="status" aria-live="polite">@_clipboardMessage</div>
+    }
     <MudDialog Visible="Input.IsEditing" Options="EditorOptions" AriaLabel="Brush editor" Style="@DialogStyle" ContentStyle="padding:20px;overflow:visible;flex:0 0 auto">
         <DialogContent>
             @if (_model is not null)
@@ -83,9 +89,13 @@
                             </div>
                         }
                     </div>
-                    <div class="editor-error" title="@Input.ValidationError">@Input.ValidationError</div>
+                    <div class="editor-error" role="status" aria-live="polite" title="@(_clipboardMessage ?? Input.ValidationError)">@(_clipboardMessage ?? Input.ValidationError)</div>
                     <div class="editor-actions">
                         @if (Input.AllowClear) { <button type="button" class="clear-button" @onclick="() => _model.Clear()">Clear / inherit</button> }
+                        <BrushClipboardScope @key="_model" Input="Input" Draft="true" Paste="PasteDraft" Message="ClipboardMessage">
+                            <button type="button" data-brush-copy title="Copy the current valid brush draft">Copy</button>
+                            <button type="button" data-brush-paste disabled="@(Input.IsReadOnly || !Input.IsEnabled)" title="Paste into the draft; Accept commits, Cancel discards">Paste</button>
+                        </BrushClipboardScope>
                         <button type="button" @onclick="Cancel">Cancel</button><button type="button" disabled="@(!Input.CanCommit)" @onclick="Accept">Accept</button>
                     </div>
                 </div>
@@ -100,6 +110,18 @@
     private bool _pointOpen;
     private InputBrushVM? _subscribedInput;
     private bool _disposed;
+    private string? _clipboardMessage;
+    private void ClipboardMessage(string text) => _clipboardMessage = text;
+    private void PasteCompact(string text)
+    {
+        _clipboardMessage = BrushClipboard.TryPaste(Input, text, false, out var error) ? "Brush pasted." : error;
+    }
+    private void PasteDraft(string text)
+    {
+        if (_model is null || !Input.IsEditing) return;
+        _clipboardMessage = _model.TryPaste(text, out var error) ? "Pasted into draft. Accept to keep it." : error;
+        _pointOpen = false;
+    }
     protected override void OnParametersSet()
     {
         if (ReferenceEquals(_subscribedInput, Input)) return;
@@ -109,7 +131,12 @@
     }
     private void AppearanceChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(InputBrushVM.EditorBackground) or nameof(InputBrushVM.EditorForeground) or null or "")
+        if (_disposed) return;
+        if (e.PropertyName is nameof(InputBrushVM.DraftValue) or nameof(InputBrushVM.Value)) _clipboardMessage = null;
+        if (e.PropertyName is nameof(InputBrushVM.EditorBackground) or nameof(InputBrushVM.EditorForeground)
+            or nameof(InputBrushVM.DraftValue) or nameof(InputBrushVM.Value) or nameof(InputBrushVM.DisplayDescription)
+            or nameof(InputBrushVM.ValidationError) or nameof(InputBrushVM.IsEditing)
+            or nameof(InputBrushVM.IsEnabled) or nameof(InputBrushVM.IsReadOnly) or null or "")
             _ = InvokeAsync(() => { if (!_disposed) StateHasChanged(); });
     }
     public void Dispose()
@@ -121,7 +148,7 @@
     private string EditorStyle => $"--editor-bg:{InputBrushFormat.FormatColor(Input.EditorBackground)};--editor-fg:{InputBrushFormat.FormatColor(Input.EditorForeground)};background:var(--editor-bg);color:var(--editor-fg)";
     private string DialogStyle => $"width:580px;min-width:580px;height:520px;max-height:none;overflow:visible;background:{InputBrushFormat.FormatColor(Input.EditorBackground)};color:{InputBrushFormat.FormatColor(Input.EditorForeground)}";
     private MudColor SelectedColor => new(_model!.Color.Red, _model.Color.Green, _model.Color.Blue, _model.Color.Alpha);
-    private void OpenEditor() { Input.BeginEdit(); _model = new(Input); _pointOpen = false; }
+    private void OpenEditor() { _clipboardMessage = null; Input.BeginEdit(); _model = new(Input); _pointOpen = false; }
     private void SwitchMode(string mode) { _pointOpen = false; _model!.SwitchMode(mode); }
     private void SetTool(string tool) { _pointOpen = false; _model!.SetTool(tool); }
     private void SelectPoint(int index) { _model!.Select(index); _pointOpen = false; }
@@ -133,8 +160,8 @@
     private static bool TryNumber(ChangeEventArgs e, out double v) => double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && double.IsFinite(v);
     private static string Number(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
     private static string Dot(InputColor c) => $"background:{InputBrushFormat.FormatColor(c)}";
-    private void Accept() => _model!.Accept();
-    private void Cancel() => Input.CancelEdit();
+    private void Accept() { if (_model!.Accept()) { _clipboardMessage = null; _model = null; } }
+    private void Cancel() { Input.CancelEdit(); _clipboardMessage = null; _model = null; }
     private string PreviewStyle(string? value) => Input.TryResolve(value, out var brush, out _) ? BrushStyle(brush!) : "background:transparent";
     private static string DescriptionStyle(string value) => InputBrushFormat.TryParse(value, out var brush, out _) ? BrushStyle(brush!) : "background:transparent";
     private static string BrushStyle(InputBrushDescription brush)

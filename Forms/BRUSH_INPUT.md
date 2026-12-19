@@ -113,6 +113,39 @@ WPF supplies:
 
 MudBlazor supplies `BrushInput`, also registered by `ArctosInputRenderer`. Its visual interpretation uses CSS `linear-gradient`, `radial-gradient`, and `conic-gradient`, while parsing, validation, stops, restrictions, and commit behavior remain in `Arctos.Forms`.
 
+## Copy and Paste
+
+The shared brush input supports whole-brush interchange using plain Unicode text in the canonical grammar above. This includes alpha, all gradient geometry and stops, and supported `@Name` references. It adds no brush format, Skia dependency, or application-specific integration. Legacy `InputColorVM` controls are unchanged; solid-only `InputBrushVM` fields use the same clipboard support.
+
+- Focus the compact brush button and press **Ctrl+C** or **Ctrl+V** (the web adapter also accepts Command+C/V). Copy uses the committed value. Paste validates first, then commits through `BeginEdit` / `CommitEdit`, raising the existing change callback only when the value changes. It does not interfere with an already-open edit.
+- In the picker, use the explicit **Copy** and **Paste** buttons. Copy uses the current valid draft, never the last committed brush or just the selected stop. Paste updates the draft and editing controls only. **Accept** commits; **Cancel** discards the pasted draft. Pasting resets the selected editing tool/point to match the new brush but retains the view-range preference.
+- Hex, RGB/HSV/HSL, X/Y, angle, and other editable text controls retain native text copy/paste. There are no window-wide or document-wide whole-brush shortcut handlers.
+- Clipboard contents must parse and satisfy the destination's allowed kinds and palette resolution. An unknown/disallowed gradient, malformed text, an unresolved name, or a name resolving to a disallowed kind produces an explanatory message without changing the value, draft, or editor geometry. Named references remain references: they resolve against the destination palette rather than transporting or flattening the source palette entry.
+- Empty clipboard text is not Clear/inherit. Use the existing explicit Clear action. Copying an invalid or cleared draft fails without overwriting the clipboard. Canonical rounding that would create invalid geometry is also rejected.
+
+`BrushClipboard` in `Arctos.Forms` contains only parsing, restriction checks and transaction policy. `BrushEditingModel.TryPaste` additionally reloads the editor state from an accepted draft. Neither accesses an OS or browser API.
+
+The WPF library's `BrushInputButtonStyle` enables `BrushClipboardAdapter` automatically. Its shortcut handler runs only when the button itself has keyboard focus. Custom compact button hosts may set `BrushClipboardAdapter.Enabled="True"` with an `InputBrushVM` DataContext. Windows clipboard contention is retried briefly, then reported without applying a paste. Compact errors use an owned warning dialog; picker errors appear in its status row (hover for the full message).
+
+MudBlazor uses `BrushClipboardScope` and `_content/Arctos.Forms.MudBlazor/brushClipboard.js`. Clipboard access starts directly in a native key/click event, before any Blazor Server callback; copy reads the canonical draft snapshot rendered with the control. Use HTTPS or localhost. Browser permission denial, an unavailable API, or a lost connection does not apply a paste or change the brush. Errors appear beside the compact field or in the picker's status row. Listeners are component-scoped and removed on disposal; late callbacks from disposed pickers are ignored.
+
+### Manual clipboard checks in either harness
+
+Both harnesses include an alpha-colour sample, a solid-only destination, a literal-only destination, complete gradients, named entries, and a text scratchpad. Try:
+
+1. Copy/paste the alpha and gradient samples between fields, or between WPF and the web app. Compare the complete committed strings.
+2. Paste a gradient into the solid-only field; paste `@Surface` into the literal-only field; paste `@Missing` or malformed scratchpad text into any field. Confirm a clear error and no change.
+3. Paste into a picker, copy that draft, then Cancel. Confirm the original field and committed-change log are unchanged. Repeat with Accept and confirm one change.
+4. Select text in Hex/channel/geometry fields and use Ctrl+C/V. Only the selected text should be affected.
+5. Deny browser clipboard permission (or hold the Windows clipboard open in another tool) and retry. Confirm an error and no changed value.
+
+Run the portable regression tests and dependency-free browser-adapter tests without launching the harnesses:
+
+```powershell
+dotnet test Forms/Arctos.Forms.Tests/Arctos.Forms.Tests.csproj
+node Forms/Arctos.Forms.Tests/brushClipboard.test.mjs
+```
+
 ## Test harnesses
 
 Open `Forms/Arctos.Forms.slnx` in Visual Studio 2026. The solution contains the Forms libraries, both harnesses, tests, and their required Arctos project dependencies.

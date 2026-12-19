@@ -99,9 +99,13 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate><DataTemplate><Button Margin="4" Click="PaletteClicked" ToolTip="{Binding Name}"><StackPanel><local:BrushPreview Description="{Binding Description}" Width="86" Height="55" /><TextBlock Text="{Binding Name}" HorizontalAlignment="Center" /></StackPanel></Button></DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock x:Name="ErrorText" Grid.Row="2" Foreground="IndianRed" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock x:Name="ErrorText" Grid.Row="2" Foreground="IndianRed" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             <Grid Grid.Row="3">
-                <Button x:Name="ClearButton" Content="Clear / inherit" Click="ClearClicked" HorizontalAlignment="Left" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="ClearButton" Content="Clear / inherit" Click="ClearClicked" Margin="0,0,8,0" />
+                    <Button Content="Copy" Click="CopyClicked" Margin="0,0,8,0" ToolTip="Copy the current valid brush draft" />
+                    <Button Content="Paste" Click="PasteClicked" ToolTip="Paste into the draft; Accept commits, Cancel discards" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Cancel" MinWidth="78" Margin="0,0,8,0" Click="CancelClicked" /><Button x:Name="AcceptButton" Content="Accept" MinWidth="78" Click="AcceptClicked" /></StackPanel>
             </Grid>
         </Grid>

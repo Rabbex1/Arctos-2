@@ -96,7 +96,19 @@ public sealed class BrushEditingModel
     {
         Input = input;
         if (!input.IsEditing) input.BeginEdit();
-        if (input.TryResolve(input.DraftValue, out var brush, out _))
+        LoadDraft();
+    }
+    public bool TryPaste(string? text, out string error)
+    {
+        if (!BrushClipboard.TryPaste(Input, text, draft: true, out error)) return false;
+        LoadDraft();
+        Changed?.Invoke();
+        return true;
+    }
+    private void LoadDraft()
+    {
+        Mode = "Solid"; Tool = "Points"; IsClear = false;
+        if (Input.TryResolve(Input.DraftValue, out var brush, out _))
         {
             switch (brush)
             {

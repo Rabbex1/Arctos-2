@@ -20,6 +20,7 @@ public partial class BrushEditorWindow : Window
     public InputBrushVM Input { get; }
     public BrushEditingModel Model { get; }
     private bool _ready, _refreshing, _allowClose;
+    private bool _clipboardBusy;
     public BrushEditorWindow(InputBrushVM input)
     {
         Input = input; Model = new(input);
@@ -82,8 +83,34 @@ public partial class BrushEditorWindow : Window
     private void SetAngle() { if (double.TryParse(AngleBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) Model.Angle = value; Refresh(); }
     private void PaletteClicked(object sender, RoutedEventArgs e) { if (((FrameworkElement)sender).DataContext is InputBrushPaletteEntry entry) Model.SelectPalette(entry); }
     private void ClearClicked(object sender, RoutedEventArgs e) => Model.Clear();
+    private async void CopyClicked(object sender, RoutedEventArgs e)
+    {
+        if (_clipboardBusy) return;
+        _clipboardBusy = true;
+        try
+        {
+            if (!BrushClipboard.TryCopy(Input, true, out var text, out var error)) { ErrorText.Text = error; return; }
+            var failure = await BrushClipboardAdapter.WriteAsync(text);
+            if (_ready) ErrorText.Text = failure ?? "Brush draft copied.";
+        }
+        finally { _clipboardBusy = false; }
+    }
+    private async void PasteClicked(object sender, RoutedEventArgs e)
+    {
+        if (_clipboardBusy) return;
+        _clipboardBusy = true;
+        try
+        {
+            var result = await BrushClipboardAdapter.ReadAsync();
+            if (!_ready || !Input.IsEditing) return;
+            if (result.Error is not null) ErrorText.Text = result.Error;
+            else if (!Model.TryPaste(result.Text, out var error)) ErrorText.Text = error;
+            else ErrorText.Text = "Pasted into draft. Accept to keep it.";
+        }
+        finally { _clipboardBusy = false; }
+    }
     private void CancelClicked(object sender, RoutedEventArgs e) { Input.CancelEdit(); _allowClose = true; DialogResult = false; }
     private void AcceptClicked(object sender, RoutedEventArgs e) { if (Model.Accept()) { _allowClose = true; DialogResult = true; } }
     protected override void OnClosing(CancelEventArgs e) { if (!_allowClose) e.Cancel = true; base.OnClosing(e); }
-    protected override void OnClosed(EventArgs e) { Model.Changed -= Refresh; Preview.Model = null; base.OnClosed(e); }
+    protected override void OnClosed(EventArgs e) { _ready = false; Model.Changed -= Refresh; Preview.Model = null; base.OnClosed(e); }
 }

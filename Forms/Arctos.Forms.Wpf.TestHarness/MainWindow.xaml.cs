@@ -29,6 +29,8 @@ public partial class MainWindow : Window
         [
             Create("Named palette brush", "@Surface", InputBrushKinds.All),
             Create("Solid-only property", "@AccentSolid", InputBrushKinds.Named | InputBrushKinds.Solid),
+            Create("Alpha colour", "#33669980", InputBrushKinds.All),
+            Create("Literal-only target", "#FFFFFFFF", InputBrushKinds.All & ~InputBrushKinds.Named),
             Create("Linear gradient", "linear(0,0.5,1,0.5;0:#1E90FFFF;1:#C71585FF)", InputBrushKinds.All),
             Create("Radial gradient", "radial(0.5,0.5,0.5,0.5;0:#FFFFFFFF;1:#4169E100)", InputBrushKinds.All),
             Create("Angular gradient", "angular(0.5,0.5,0,360;0:#FF0000FF;0.333333:#00FF00FF;0.666667:#0000FFFF;1:#FF0000FF)", InputBrushKinds.All),
