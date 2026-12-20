@@ -1,6 +1,4 @@
-﻿//using Microsoft.Win32;
-
-using OpenFileDialog = System.Windows.Forms.OpenFileDialog;
+﻿using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
 namespace Arctos.Wpf.Dialogs
 {
@@ -13,18 +11,17 @@ namespace Arctos.Wpf.Dialogs
                 Multiselect = vm.MultiSelect,
                 ReadOnlyChecked = vm.ReadOnlyChecked,
                 ShowReadOnly = vm.ShowReadOnly,
-                FileName = vm.FileName,
-                Filter = vm.Filter,
-                InitialDirectory = vm.InitialDirectory,
-                RestoreDirectory = vm.RestoreDirectory,
-                Title = vm.Title,
+                Filter = vm.Filter ?? string.Empty,
+                InitialDirectory = vm.InitialDirectory ?? string.Empty,
+                Title = vm.Title ?? string.Empty,
                 ValidateNames = vm.ValidateNames
             };
 
+            if (!string.IsNullOrEmpty(vm.FileName))
+                dlg.FileName = vm.FileName;
 
             vm.RaiseDialogOpening();
-            var result = dlg.ShowDialog();
-            vm.Result = result == System.Windows.Forms.DialogResult.OK;
+            vm.Result = FileDialogPresentation.Show(dlg, vm.RestoreDirectory);
 
             vm.MultiSelect = dlg.Multiselect;
             vm.ReadOnlyChecked = dlg.ReadOnlyChecked;
@@ -33,7 +30,6 @@ namespace Arctos.Wpf.Dialogs
             vm.FileNames = dlg.FileNames;
             vm.Filter = dlg.Filter;
             vm.InitialDirectory = dlg.InitialDirectory;
-            vm.RestoreDirectory = dlg.RestoreDirectory;
             vm.SafeFileName = dlg.SafeFileName;
             vm.SafeFileNames = dlg.SafeFileNames;
             vm.Title = dlg.Title;

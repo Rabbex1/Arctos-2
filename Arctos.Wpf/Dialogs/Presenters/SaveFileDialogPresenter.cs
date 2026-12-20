@@ -1,4 +1,4 @@
-﻿using SaveFileDialog = System.Windows.Forms.SaveFileDialog;
+﻿using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
 namespace Arctos.Wpf.Dialogs
 {
@@ -11,19 +11,19 @@ namespace Arctos.Wpf.Dialogs
                 AddExtension = vm.AddExtension,
                 CheckFileExists = vm.CheckFileExists,
                 CheckPathExists = vm.CheckPathExists,
-                FileName = vm.FileName,
-                Filter = vm.Filter,
+                Filter = vm.Filter ?? string.Empty,
                 FilterIndex = vm.FilterIndex,
-                InitialDirectory = vm.InitialDirectory,
+                InitialDirectory = vm.InitialDirectory ?? string.Empty,
                 OverwritePrompt = vm.OverwritePrompt,
-                RestoreDirectory = vm.RestoreDirectory,
-                Title = vm.Title,
+                Title = vm.Title ?? string.Empty,
                 ValidateNames = vm.ValidateNames
             };
 
+            if (!string.IsNullOrEmpty(vm.FileName))
+                dlg.FileName = vm.FileName;
+
             vm.RaiseDialogOpening();
-            var result = dlg.ShowDialog();
-            vm.Result = result == System.Windows.Forms.DialogResult.OK;
+            vm.Result = FileDialogPresentation.Show(dlg, vm.RestoreDirectory);
 
             vm.AddExtension = dlg.AddExtension;
             vm.CheckFileExists = dlg.CheckFileExists;
@@ -33,7 +33,6 @@ namespace Arctos.Wpf.Dialogs
             vm.FilterIndex = dlg.FilterIndex;
             vm.InitialDirectory = dlg.InitialDirectory;
             vm.OverwritePrompt = dlg.OverwritePrompt;
-            vm.RestoreDirectory = dlg.RestoreDirectory;
             vm.Title = dlg.Title;
             vm.ValidateNames = dlg.ValidateNames;
 
