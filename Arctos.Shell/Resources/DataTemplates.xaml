@@ -83,6 +83,7 @@
     </DataTemplate>
 
     <dialogs:SaveChangesDialogView x:Key="{x:Type dialogs:SaveChangesDialogVM}" x:Shared="False"/>
+    <dialogs:MessageBoxDialogView x:Key="{x:Type dialogs:MessageBoxDialogVM}" x:Shared="False"/>
 
     <options:OptionsDialogView x:Key="{x:Type options:OptionsDialogVM}" x:Shared="False"/>
 

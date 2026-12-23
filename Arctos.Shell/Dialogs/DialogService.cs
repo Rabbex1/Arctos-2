@@ -1,10 +1,7 @@
 ﻿using Arctos.Wpf.Dialogs;
 using System;
-using System.Collections.Generic;
+using Arctos.Wpf.Helpers;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace Arctos.Shell.Dialogs
@@ -21,9 +18,39 @@ namespace Arctos.Shell.Dialogs
             return true;
         }
 
-        public void ShowMessageBox(string text, string caption, MessageBoxButton buttons, MessageBoxImage icon)
+        public DialogResult ShowMessageBox(string text, string caption, MessageBoxButton buttons, MessageBoxImage icon)
         {
-            MessageBox.Show(text, caption, buttons, icon);
+            return ShowMessageBoxCore(text ?? string.Empty, caption, buttons, icon);
+        }
+
+        public DialogResult ShowMessageBox(IMessageBoxVM content, string caption, MessageBoxButton buttons, MessageBoxImage icon)
+        {
+            ArgumentNullException.ThrowIfNull(content);
+            return ShowMessageBoxCore(content, caption, buttons, icon);
+        }
+
+        private DialogResult ShowMessageBoxCore(object content, string caption, MessageBoxButton buttons, MessageBoxImage icon)
+        {
+            var result = DialogResult.Close;
+            UiHelper.Thread(() =>
+            {
+                var dialog = new MessageBoxDialogVM(content, caption, buttons, icon);
+                var opened = false;
+                dialog.DialogOpening += (_, _) => opened = true;
+                dialog.DialogClosing += (_, args) => result = args.Result;
+
+                try
+                {
+                    Show(dialog);
+                    if (!opened)
+                        throw new InvalidOperationException("The message box requires a window bound to the dialog collection and the Arctos Shell dialog resources.");
+                }
+                finally
+                {
+                    Dialogs.Remove(dialog);
+                }
+            });
+            return result;
         }
     }
 }
