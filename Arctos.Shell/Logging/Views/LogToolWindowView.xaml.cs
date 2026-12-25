@@ -11,7 +11,7 @@ namespace Arctos.Shell.Logging
         #region Fields
 
         private const double TimestampColumnWidth = 95;
-        private const double LevelColumnWidth = 90;
+        private const double LevelColumnWidth = 50;
         private const double ScopeColumnWidth = 150;
         private const double EventColumnWidth = 130;
         private const double CategoryColumnWidth = 240;
@@ -30,6 +30,7 @@ namespace Arctos.Shell.Logging
         {
             InitializeComponent();
             DataContextChanged += OnDataContextChanged;
+            Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
 
@@ -38,17 +39,40 @@ namespace Arctos.Shell.Logging
         //--------------------------------------------------------------------------------------------------------------------------------------
         #region Event Handlers
 
+        private void ToolbarSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            // Keep the search field usable when the log is docked in a narrow pane.
+            var compact = e.NewSize.Width < 760;
+            var narrow = e.NewSize.Width < 440;
+            Grid.SetRow(SessionSelector, compact ? 1 : 0);
+            Grid.SetColumnSpan(SessionSelector, narrow ? 4 : 1);
+            Grid.SetColumn(LevelToolbar, compact ? 0 : 1);
+            Grid.SetRow(SearchAndFilters, narrow ? 2 : compact ? 1 : 0);
+            Grid.SetColumn(SearchAndFilters, narrow ? 0 : compact ? 1 : 2);
+            Grid.SetColumnSpan(SearchAndFilters, narrow ? 4 : compact ? 3 : 1);
+        }
+
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            Subscribe(DataContext as LogToolWindowVM);
+        }
+
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (IsLoaded)
+                Subscribe(e.NewValue as LogToolWindowVM);
+        }
+
+        private void Subscribe(LogToolWindowVM? vm)
         {
             Unsubscribe();
 
-            if (e.NewValue is not LogToolWindowVM vm)
+            if (vm == null)
                 return;
 
             _currentViewModel = vm;
             _currentViewModel.PropertyChanged += ViewModelPropertyChanged;
-            _currentEntries = vm.LogStore.Entries;
-            _currentEntries.CollectionChanged += EntriesCollectionChanged;
+            AttachEntries(vm);
 
             AttachContext(vm.CurrentContext);
             ApplyColumnVisibility();
@@ -62,10 +86,12 @@ namespace Arctos.Shell.Logging
             if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems == null || e.NewItems.Count == 0)
                 return;
 
+            var entry = e.NewItems[e.NewItems.Count - 1];
             Dispatcher.BeginInvoke(() =>
             {
-                if (e.NewItems[e.NewItems.Count - 1] != null)
-                    LogList.ScrollIntoView(e.NewItems[e.NewItems.Count - 1]);
+                if (ReferenceEquals(sender, _currentEntries) && vm.CurrentContext.AutoScroll &&
+                    entry != null && vm.LogsView.Contains(entry))
+                    LogList.ScrollIntoView(entry);
             });
         }
 
@@ -81,14 +107,16 @@ namespace Arctos.Shell.Logging
 
         private void ViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(LogToolWindowVM.CurrentContext))
-                return;
-
             if (_currentViewModel == null)
                 return;
 
-            AttachContext(_currentViewModel.CurrentContext);
-            ApplyColumnVisibility();
+            if (e.PropertyName == nameof(LogToolWindowVM.LogStore))
+                AttachEntries(_currentViewModel);
+            else if (e.PropertyName == nameof(LogToolWindowVM.CurrentContext))
+            {
+                AttachContext(_currentViewModel.CurrentContext);
+                ApplyColumnVisibility();
+            }
         }
 
         #endregion Event Handlers
@@ -107,6 +135,15 @@ namespace Arctos.Shell.Logging
             EventColumn.Width = _currentContext.ShowEvent ? EventColumnWidth : 0;
             CategoryColumn.Width = _currentContext.ShowCategory ? CategoryColumnWidth : 0;
             MessageColumn.Width = _currentContext.ShowMessage ? MessageColumnWidth : 0;
+        }
+
+        private void AttachEntries(LogToolWindowVM vm)
+        {
+            if (_currentEntries != null)
+                _currentEntries.CollectionChanged -= EntriesCollectionChanged;
+
+            _currentEntries = vm.LogStore.Entries;
+            _currentEntries.CollectionChanged += EntriesCollectionChanged;
         }
 
         private void AttachContext(ILogViewContext context)

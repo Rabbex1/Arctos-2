@@ -1,8 +1,10 @@
 using System.ComponentModel;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Data;
+using Arctos.Shell.Toolbar;
 using Arctos.Shell.ToolWindows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,20 +17,45 @@ namespace Arctos.Shell.Logging
         //--------------------------------------------------------------------------------------------------------------------------------------
         #region Fields
 
-        private readonly ILogStore _logStore;
-        private readonly ILogViewService _logViewService;
+        private readonly ILogSessionRegistry _sessions;
+        private string _selectedSessionId = string.Empty;
         private ILogViewContext _subscribedContext;
+        private readonly Dictionary<LogLevel, ToolbarButtonVM> _levelButtons = [];
 
         #endregion Fields
 
         //--------------------------------------------------------------------------------------------------------------------------------------
         #region Properties
 
-        public ILogStore LogStore => _logStore;
+        public CompositeCollection SessionChoices { get; }
 
-        public ICollectionView LogsView { get; }
+        // The empty key selects follow mode. Registered sessions always have nonempty IDs.
+        public string SelectedSessionId
+        {
+            get => _selectedSessionId;
+            set
+            {
+                if (value == null || value == _selectedSessionId)
+                    return;
 
-        public ILogViewContext CurrentContext => _logViewService.CurrentContext;
+                var session = value.Length == 0 ? _sessions.ActiveSession : _sessions.Sessions.First(s => s.Id == value);
+                _selectedSessionId = value;
+                DisplaySession(session);
+                RaisePropertyChanged();
+            }
+        }
+
+        public LogSession VisibleSession { get; private set; }
+
+        public ILogStore LogStore => VisibleSession.Store;
+
+        public ICollectionView LogsView { get; private set; }
+
+        public ILogViewContext CurrentContext => _subscribedContext;
+
+        public bool HasFieldFilters => !string.IsNullOrWhiteSpace(CurrentContext.ScopeFilter) ||
+                                       !string.IsNullOrWhiteSpace(CurrentContext.EventFilter) ||
+                                       !string.IsNullOrWhiteSpace(CurrentContext.CategoryFilter);
 
         [ObservableProperty]
         private LogEntry? _selectedEntry;
@@ -38,17 +65,30 @@ namespace Arctos.Shell.Logging
         //--------------------------------------------------------------------------------------------------------------------------------------
         #region Constructor
 
-        public LogToolWindowVM(ILogStore logStore, ILogViewService logViewService)
+        public LogToolWindowVM(ILogStore logStore, ILogViewService logViewService, ILogSessionRegistry? sessions = null)
             : base("Log")
         {
-            _logStore = logStore;
-            _logViewService = logViewService;
-            _subscribedContext = _logViewService.CurrentContext;
+            _sessions = sessions ?? new LogSessionRegistry(logStore, logViewService);
+            VisibleSession = _sessions.ActiveSession;
+            _subscribedContext = VisibleSession.Context;
+            SessionChoices =
+            [
+                new { Id = string.Empty, Label = "Follow active tab" },
+                new CollectionContainer { Collection = _sessions.Sessions }
+            ];
 
-            LogsView = CollectionViewSource.GetDefaultView(_logStore.Entries);
-            LogsView.Filter = FilterEntry;
+            ToolBar = new ToolbarVM(null);
+            AddLevelButton(LogLevel.Trace, value => CurrentContext.ShowTrace = value);
+            AddLevelButton(LogLevel.Debug, value => CurrentContext.ShowDebug = value);
+            AddLevelButton(LogLevel.Information, value => CurrentContext.ShowInformation = value);
+            AddLevelButton(LogLevel.Warning, value => CurrentContext.ShowWarning = value);
+            AddLevelButton(LogLevel.Error, value => CurrentContext.ShowError = value);
+            AddLevelButton(LogLevel.Critical, value => CurrentContext.ShowCritical = value);
 
-            _logViewService.PropertyChanged += LogViewServicePropertyChanged;
+            LogsView = CreateLogsView();
+            _sessions.PropertyChanged += RegistryPropertyChanged;
+            ((INotifyCollectionChanged)_sessions.Sessions).CollectionChanged += SessionsChanged;
+            VisibleSession.PropertyChanged += SessionPropertyChanged;
             _subscribedContext.PropertyChanged += CurrentContextPropertyChanged;
         }
 
@@ -60,13 +100,14 @@ namespace Arctos.Shell.Logging
         [RelayCommand]
         private void Clear()
         {
-            _logStore.Clear();
+            SelectedEntry = null;
+            LogStore.Clear();
         }
 
         [RelayCommand]
         private void CopySelected()
         {
-            if (SelectedEntry == null)
+            if (SelectedEntry == null || !LogsView.Contains(SelectedEntry))
                 return;
 
             Clipboard.SetText(FormatEntry(SelectedEntry));
@@ -90,6 +131,21 @@ namespace Arctos.Shell.Logging
 
         //--------------------------------------------------------------------------------------------------------------------------------------
         #region Methods
+
+        private void AddLevelButton(LogLevel level, Action<bool> setVisible)
+        {
+            var button = new ToolbarButtonVM(ToolBar)
+            {
+                DisplayName = level.ToString(),
+                ToolTip = $"Show {level} entries",
+                Icon = level == LogLevel.Information ? "ArctosShell:LogInfoIcon" : $"ArctosShell:Log{level}Icon",
+                IsCheckable = true,
+                IsChecked = IsLevelVisible(level)
+            };
+            button.OnExecute = () => setVisible(button.IsChecked);
+            _levelButtons.Add(level, button);
+            ToolBar!.AddChild(button);
+        }
 
         private bool FilterEntry(object obj)
         {
@@ -146,6 +202,7 @@ namespace Arctos.Shell.Logging
                    ContainsIgnoreCase(entry.Category, textFilter) ||
                    ContainsIgnoreCase(entry.Event, textFilter) ||
                    ContainsIgnoreCase(entry.Scope, textFilter) ||
+                   ContainsIgnoreCase(entry.Details, textFilter) ||
                    ContainsIgnoreCase(entry.ExceptionText, textFilter);
         }
 
@@ -157,8 +214,17 @@ namespace Arctos.Shell.Logging
 
         private void CurrentContextPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            RefreshContext();
+        }
+
+        private void RefreshContext()
+        {
+            foreach (var (level, button) in _levelButtons)
+                button.IsChecked = IsLevelVisible(level);
+
             LogsView.Refresh();
             RaisePropertyChanged(nameof(CurrentContext));
+            RaisePropertyChanged(nameof(HasFieldFilters));
         }
 
         private static string FormatEntry(LogEntry entry)
@@ -181,25 +247,63 @@ namespace Arctos.Shell.Logging
             builder.Append(": ");
             builder.Append(entry.Message);
 
-            if (!string.IsNullOrWhiteSpace(entry.ExceptionText))
+            var detailsText = entry.DetailsText;
+            if (detailsText.Length > 0)
             {
                 builder.AppendLine();
-                builder.Append(entry.ExceptionText);
+                builder.Append(detailsText);
             }
 
             return builder.ToString();
         }
 
-        private void LogViewServicePropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private ListCollectionView CreateLogsView()
         {
-            if (e.PropertyName != nameof(ILogViewService.CurrentContext))
+            return new ListCollectionView(LogStore.Entries) { Filter = FilterEntry };
+        }
+
+        private void RegistryPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ILogSessionRegistry.ActiveSession) && SelectedSessionId.Length == 0)
+                DisplaySession(_sessions.ActiveSession);
+        }
+
+        private void SessionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Remove && e.OldItems?.Contains(VisibleSession) == true)
+                SelectedSessionId = string.Empty;
+        }
+
+        private void DisplaySession(LogSession session)
+        {
+            if (ReferenceEquals(VisibleSession, session))
                 return;
 
-            RaisePropertyChanged(nameof(CurrentContext));
+            SelectedEntry = null;
+            VisibleSession.PropertyChanged -= SessionPropertyChanged;
             _subscribedContext.PropertyChanged -= CurrentContextPropertyChanged;
-            _subscribedContext = _logViewService.CurrentContext;
+            ((ListCollectionView)LogsView).DetachFromSourceCollection();
+
+            VisibleSession = session;
+            VisibleSession.PropertyChanged += SessionPropertyChanged;
+            _subscribedContext = session.Context;
             _subscribedContext.PropertyChanged += CurrentContextPropertyChanged;
-            LogsView.Refresh();
+            LogsView = CreateLogsView();
+            RaisePropertyChanged(nameof(VisibleSession));
+            RaisePropertyChanged(nameof(LogStore));
+            RaisePropertyChanged(nameof(LogsView));
+            RefreshContext();
+        }
+
+        private void SessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(LogSession.Context))
+                return;
+
+            _subscribedContext.PropertyChanged -= CurrentContextPropertyChanged;
+            _subscribedContext = VisibleSession.Context;
+            _subscribedContext.PropertyChanged += CurrentContextPropertyChanged;
+            RefreshContext();
         }
 
         #endregion Methods

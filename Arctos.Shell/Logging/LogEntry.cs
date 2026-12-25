@@ -9,7 +9,8 @@ namespace Arctos.Shell.Logging
         string message,
         EventId eventId,
         Exception? exception = null,
-        string? scope = null)
+        string? scope = null,
+        string? details = null)
     {
         public DateTimeOffset Timestamp { get; } = timestamp;
 
@@ -19,16 +20,21 @@ namespace Arctos.Shell.Logging
 
         public string Message { get; } = message;
 
-    public EventId EventId { get; } = eventId;
+        public EventId EventId { get; } = eventId;
 
-    public Exception? Exception { get; } = exception;
+        public Exception? Exception { get; } = exception;
 
-    public string? Scope { get; } = scope;
+        public string? Scope { get; } = scope;
 
-    public string Event => string.IsNullOrWhiteSpace(EventId.Name)
-        ? EventId.Id.ToString()
-        : EventId.Name!;
+        public string? Details { get; } = details;
 
-    public string? ExceptionText => Exception?.ToString();
-}
+        public string Event => string.IsNullOrWhiteSpace(EventId.Name)
+            ? EventId.Id.ToString()
+            : EventId.Name!;
+
+        public string? ExceptionText => Exception?.ToString();
+
+        public string DetailsText => string.Join(Environment.NewLine,
+            new[] { Details, ExceptionText }.Where(section => !string.IsNullOrWhiteSpace(section)));
+    }
 }

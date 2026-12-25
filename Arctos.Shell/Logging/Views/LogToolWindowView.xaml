@@ -10,146 +10,193 @@
              d:DesignHeight="500"
              d:DesignWidth="1100"
              Background="#282828">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="LogVisibility" />
+        <Style x:Key="LogAction" TargetType="Button" BasedOn="{StaticResource {x:Static ToolBar.ButtonStyleKey}}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="LogToggle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ButtonHoverBackgroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <DockPanel>
-        <Border DockPanel.Dock="Top"
-                Padding="8"
-                Background="{DynamicResource BackgroundBrush}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0">
+        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource BackgroundBrush}">
+            <StackPanel>
+                <Grid SizeChanged="ToolbarSizeChanged">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <CheckBox Grid.Column="0"
-                              Margin="0,0,6,0"
-                              Content="Trc"
-                              IsChecked="{Binding CurrentContext.ShowTrace}" />
-                    <CheckBox Grid.Column="1"
-                              Margin="0,0,6,0"
-                              Content="Dbg"
-                              IsChecked="{Binding CurrentContext.ShowDebug}" />
-                    <CheckBox Grid.Column="2"
-                              Margin="0,0,6,0"
-                              Content="Inf"
-                              IsChecked="{Binding CurrentContext.ShowInformation}" />
-                    <CheckBox Grid.Column="3"
-                              Margin="0,0,6,0"
-                              Content="Wrn"
-                              IsChecked="{Binding CurrentContext.ShowWarning}" />
-                    <CheckBox Grid.Column="4"
-                              Margin="0,0,6,0"
-                              Content="Err"
-                              IsChecked="{Binding CurrentContext.ShowError}" />
-                    <CheckBox Grid.Column="5"
-                              Margin="0,0,6,0"
-                              Content="Crt"
-                              IsChecked="{Binding CurrentContext.ShowCritical}" />
-
-                    <TextBox Grid.Column="7"
-                             VerticalAlignment="Center"
-                             ToolTip="Scope filter"
-                             Text="{Binding CurrentContext.ScopeFilter, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <TextBox Grid.Column="9"
-                             VerticalAlignment="Center"
-                             ToolTip="Event filter"
-                             Text="{Binding CurrentContext.EventFilter, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <TextBox Grid.Column="11"
-                             VerticalAlignment="Center"
-                             ToolTip="Category filter"
-                             Text="{Binding CurrentContext.CategoryFilter, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <TextBox Grid.Column="13"
-                             VerticalAlignment="Center"
-                             ToolTip="Text filter"
-                             Text="{Binding CurrentContext.TextFilter, UpdateSourceTrigger=PropertyChanged}" />
-                </Grid>
-
-                <Grid Grid.Row="1"
-                      Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <CheckBox Grid.Column="0"
-                              Margin="0,0,6,0"
-                              Content="Time"
-                              IsChecked="{Binding CurrentContext.ShowTimestamp}" />
-                    <CheckBox Grid.Column="1"
-                              Margin="0,0,6,0"
-                              Content="Level"
-                              IsChecked="{Binding CurrentContext.ShowLevel}" />
-                    <CheckBox Grid.Column="2"
-                              Margin="0,0,6,0"
-                              Content="Scope"
-                              IsChecked="{Binding CurrentContext.ShowScope}" />
-                    <CheckBox Grid.Column="3"
-                              Margin="0,0,6,0"
-                              Content="Event"
-                              IsChecked="{Binding CurrentContext.ShowEvent}" />
-                    <CheckBox Grid.Column="4"
-                              Margin="0,0,6,0"
-                              Content="Category"
-                              IsChecked="{Binding CurrentContext.ShowCategory}" />
-                    <CheckBox Grid.Column="5"
-                              Margin="0,0,6,0"
-                              Content="Message"
-                              IsChecked="{Binding CurrentContext.ShowMessage}" />
-                    <CheckBox Grid.Column="6"
-                              Margin="0,0,6,0"
-                              Content="Auto"
-                              IsChecked="{Binding CurrentContext.AutoScroll}" />
+                    <ComboBox x:Name="SessionSelector" Width="210" Height="26" Margin="4,3,6,3" HorizontalAlignment="Left"
+                              AutomationProperties.Name="Log session" MaxDropDownHeight="360"
+                              ItemsSource="{Binding SessionChoices}" SelectedValuePath="Id"
+                              SelectedValue="{Binding SelectedSessionId, Mode=TwoWay}"
+                              IsSynchronizedWithCurrentItem="False" TextSearch.TextPath="Label"
+                              ToolTip="{Binding VisibleSession.Label}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Margin="5,3" TextTrimming="CharacterEllipsis" ToolTip="{Binding Id}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding Label}" />
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Id}" Value="" />
+                                                        <Condition Binding="{Binding IsDropDownOpen, ElementName=SessionSelector}" Value="False" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Text" Value="{Binding DataContext.VisibleSession.Label, ElementName=SessionSelector, StringFormat='Following · {0}'}" />
+                                                </MultiDataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
-                    <Button Grid.Column="10"
-                            Margin="0,0,8,0"
-                            Padding="8,2"
-                            Command="{Binding CopySelectedCommand}"
-                            Content="Copy" />
+                    <ToolBar x:Name="LevelToolbar" Grid.Column="1" Style="{DynamicResource ToolBoxToolBarStyle}" Height="32"
+                             Background="Transparent" AutomationProperties.Name="Log levels"
+                             ItemsSource="{Binding ToolBar.Children}"
+                             ItemTemplateSelector="{DynamicResource ToolBarItemTemplateSelector}">
+                        <ToolBar.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Margin" Value="0,0,3,0" />
+                                <Setter Property="Width" Value="28" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked}" Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToolBar.ItemContainerStyle>
+                    </ToolBar>
 
-                    <Button Grid.Column="11"
-                            Margin="0,0,8,0"
-                            Padding="8,2"
-                            Command="{Binding CopyVisibleCommand}"
-                            Content="Copy All" />
+                    <Grid x:Name="SearchAndFilters" Grid.Column="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Height="26" Margin="9,0" CornerRadius="3"
+                                BorderThickness="1" BorderBrush="{DynamicResource TextBoxBorderBrush}"
+                                Background="{DynamicResource TextBoxBackgroundBrush}">
+                            <DockPanel Margin="7,0,4,0">
+                                <Path Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"
+                                      Stroke="{DynamicResource MenuIconLightGreyBrush}" StrokeThickness="1.4"
+                                      Data="M11,6 A5,5 0 1 1 1,6 A5,5 0 1 1 11,6 M10,10 L15,15" />
+                                <Grid>
+                                    <TextBox x:Name="LogSearch" Background="Transparent" BorderThickness="0"
+                                             VerticalContentAlignment="Center" AutomationProperties.Name="Search log"
+                                             ToolTip="Search messages, details, exceptions, categories, events and scopes"
+                                             Text="{Binding CurrentContext.TextFilter, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="Search log" Margin="3,0" VerticalAlignment="Center"
+                                               IsHitTestVisible="False" Foreground="{DynamicResource SearchTextForegroundBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=LogSearch}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
 
-                    <Button Grid.Column="12"
-                            Padding="8,2"
-                            Command="{Binding ClearCommand}"
-                            Content="Clear" />
+                        <ToggleButton x:Name="FiltersToggle" Grid.Column="1" Style="{StaticResource LogToggle}"
+                                      Padding="6,0" IsChecked="False" ToolTip="Show or hide scope, event and category filters">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ContentPresenter Content="{DynamicResource ArctosShell:LogFilterIcon}" />
+                                <TextBlock Text="Filters" Margin="5,0" VerticalAlignment="Center" />
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Margin="0,0,5,0"
+                                         Visibility="{Binding HasFieldFilters, Converter={StaticResource LogVisibility}}" />
+                                <Path Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="1.4"
+                                      Data="M0,0 L4,4 L8,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=FiltersToggle}" Value="True">
+                                                    <Setter Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="180" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
+
+                    <ToolBar Grid.Column="3" Height="32" Background="Transparent" Margin="5,0,0,0"
+                             Style="{DynamicResource ToolBoxToolBarStyle}" AutomationProperties.Name="Log actions">
+                        <ToggleButton Style="{StaticResource LogToggle}" Width="30" ToolTip="Auto-scroll"
+                                      IsChecked="{Binding CurrentContext.AutoScroll}"
+                                      Content="{DynamicResource ArctosShell:AutoScrollLogIcon}" />
+                        <Separator />
+                        <Button Style="{StaticResource LogAction}" ToolTip="Copy Selected"
+                                Command="{Binding CopySelectedCommand}" Content="{DynamicResource ArctosShell:CopySelectedLogIcon}" />
+                        <Button Style="{StaticResource LogAction}" ToolTip="Copy Visible"
+                                Command="{Binding CopyVisibleCommand}" Content="{DynamicResource ArctosShell:CopyLogIcon}" />
+                        <Separator />
+                        <Button Style="{StaticResource LogAction}" ToolTip="Clear log"
+                                Command="{Binding ClearCommand}" Content="{DynamicResource ArctosShell:ClearLogIcon}" />
+                    </ToolBar>
                 </Grid>
-            </Grid>
+
+                <UniformGrid Columns="3" Margin="4,4,4,2"
+                             Visibility="{Binding IsChecked, ElementName=FiltersToggle, Converter={StaticResource LogVisibility}}">
+                    <DockPanel Margin="0,0,12,0">
+                        <TextBlock Text="Scope" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Height="24" VerticalContentAlignment="Center" ToolTip="Scope filter"
+                                 AutomationProperties.Name="Scope filter"
+                                 Text="{Binding CurrentContext.ScopeFilter, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,0,12,0">
+                        <TextBlock Text="Event" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Height="24" VerticalContentAlignment="Center" ToolTip="Event filter"
+                                 AutomationProperties.Name="Event filter"
+                                 Text="{Binding CurrentContext.EventFilter, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Category" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Height="24" VerticalContentAlignment="Center" ToolTip="Category filter"
+                                 AutomationProperties.Name="Category filter"
+                                 Text="{Binding CurrentContext.CategoryFilter, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                </UniformGrid>
+            </StackPanel>
         </Border>
+
 
         <Grid>
             <Grid.RowDefinitions>
@@ -157,7 +204,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <ListView x:Name="LogList"
+            <ListView x:Name="LogList" IsSynchronizedWithCurrentItem="False"
                        Grid.Row="0"
                        ItemsSource="{Binding LogsView}"
                        SelectedItem="{Binding SelectedEntry}"
@@ -185,9 +232,41 @@
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn x:Name="LevelColumn"
-                                        Width="90"
-                                        Header="Level"
-                                        DisplayMemberBinding="{Binding Level}" />
+                                        Width="50"
+                                        Header="Level">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentControl HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Focusable="False" ToolTip="{Binding Level}"
+                                                    AutomationProperties.Name="{Binding Level}">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Trace">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogTraceIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Debug">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogDebugIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Information">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogInfoIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogWarningIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Error">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogErrorIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Critical">
+                                                        <Setter Property="Content" Value="{DynamicResource ArctosShell:LogCriticalIcon}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
+                                    </ContentControl>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                         <GridViewColumn x:Name="ScopeColumn"
                                         Width="150"
                                         Header="Scope"
@@ -216,7 +295,7 @@
                          Padding="8"
                          Background="Transparent"
                          IsReadOnly="True"
-                         Text="{Binding SelectedEntry.ExceptionText}"
+                         Text="{Binding SelectedEntry.DetailsText, Mode=OneWay}"
                          TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto" />
             </Expander>

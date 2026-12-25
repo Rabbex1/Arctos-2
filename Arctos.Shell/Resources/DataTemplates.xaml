@@ -8,6 +8,10 @@
                     xmlns:toolbar="clr-namespace:Arctos.Shell.Toolbar"
                     xmlns:dialogs="clr-namespace:Arctos.Shell.Dialogs">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <valueConverters:StringToResourceConverter x:Key="String2Resource" />
 
     <selectors:MenuNodeTemplateSelector x:Key="MenuNodeTemplateSelector"/>
