@@ -1,0 +1,74 @@
+<UserControl x:Class="Arctos.Shell.Options.OptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource ToolWindowBackgroundBrush}"
+             Foreground="{DynamicResource ForegroundBrush}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="OptionRow">
+            <Grid x:Name="RowGrid" Margin="0,6,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel IsEnabled="{Binding Input.IsEnabled}">
+                    <TextBlock x:Name="FieldLabel" Text="{Binding Field.Label}" Margin="0,0,0,5"
+                               TextWrapping="Wrap" />
+                    <DockPanel HorizontalAlignment="Left" MaxWidth="380" LastChildFill="True">
+                        <Button DockPanel.Dock="Right" Command="{Binding Input.ChangeButtonCommand}"
+                                x:Name="Browse" Margin="6,0,0,0" MinWidth="30" Content="…"
+                                ToolTip="Browse" Visibility="Collapsed" />
+                        <ContentPresenter x:Name="Editor" Content="{Binding Input}" Width="288"
+                                          AutomationProperties.Name="{Binding Field.Label}" />
+                        <TextBlock x:Name="CheckLabel" Text="{Binding Field.Label}" Margin="8,0,0,0"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed" />
+                    </DockPanel>
+                    <TextBlock x:Name="Help" Text="{Binding Field.Description}" Margin="0,4,0,0" Opacity="0.76"
+                               TextWrapping="Wrap" Visibility="Collapsed" />
+                </StackPanel>
+                <Button x:Name="ResetValue" Grid.Column="1" Content="Reset" VerticalAlignment="Top" Padding="8,3"
+                        Margin="12,0,0,0" Opacity="0" ToolTip="Restore the shipped value" Click="ResetField" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="RowGrid" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="ResetValue" Property="Opacity" Value="1" />
+                </Trigger>
+                <Trigger SourceName="RowGrid" Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter TargetName="ResetValue" Property="Opacity" Value="1" />
+                </Trigger>
+                <DataTrigger Binding="{Binding Browse}" Value="True">
+                    <Setter TargetName="Browse" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCheckBox}" Value="True">
+                    <Setter TargetName="FieldLabel" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="CheckLabel" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Editor" Property="Width" Value="Auto" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasDescription}" Value="True">
+                    <Setter TargetName="Help" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="235" MinWidth="150" />
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="*" MinWidth="410" />
+        </Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource BackgroundBrush}" Padding="10,16,8,8">
+            <TreeView x:Name="Navigation" BorderThickness="0" SelectedItemChanged="SelectPage" Background="Transparent"/>
+        </Border>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+        <DockPanel Grid.Column="2" Margin="22,16,18,10">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Padding="10,4" Content="Reset section" Click="ResetSection" x:Name="ResetPage" />
+                <TextBlock x:Name="Heading" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBlock x:Name="Feedback" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Foreground="{DynamicResource MenuIconRedBrush}" AutomationProperties.LiveSetting="Assertive"/>
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="Rows" Margin="0,0,12,4" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

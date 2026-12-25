@@ -1,0 +1,112 @@
+{
+  "appearance": {
+    "items": {
+      "theme": {
+        "default": "system",
+        "choices": {
+          "system": "Follow Windows",
+          "light": "Light",
+          "dark": "Dark"
+        }
+      }
+    }
+  },
+  "editor": {
+    "items": {
+      "font": {
+        "label": "Font family",
+        "default": "Consolas",
+        "editor": "font"
+      },
+      "fontSize": {
+        "label": "Font size",
+        "default": 14,
+        "min": 8,
+        "max": 48
+      },
+      "lineNumbers": true,
+      "wrap": {
+        "label": "Word wrap",
+        "default": false
+      },
+      "syntaxColours": {
+        "label": "Syntax colours",
+        "items": {
+          "keyword": {
+            "default": "#2457D6FF",
+            "editor": "color"
+          },
+          "comment": {
+            "default": "#438452FF",
+            "editor": "color"
+          }
+        }
+      }
+    }
+  },
+  "folders": {
+    "items": {
+      "captures": {
+        "label": "Capture folder",
+        "description": "Leave blank to use the application’s capture folder.",
+        "default": "",
+        "editor": "folder"
+      }
+    }
+  },
+  "recovery": {
+    "items": {
+      "backupDrafts": true,
+      "intervalMinutes": {
+        "label": "Backup interval (minutes)",
+        "default": 5,
+        "min": 1,
+        "max": 60,
+        "enabledWhen": {
+          "path": "recovery.backupDrafts",
+          "equals": true
+        }
+      }
+    }
+  },
+  "deviceLogging": {
+    "label": "Device logging",
+    "items": {
+      "mode": {
+        "default": "ask",
+        "choices": {
+          "off": "Off",
+          "ask": "Ask when needed",
+          "startup": "On at startup"
+        }
+      },
+      "automaticCapture": {
+        "label": "Automatic capture",
+        "description": "Errors and timeouts are always captured while logging is enabled.",
+        "items": {
+          "warningsAndRetries": true,
+          "connectionAndCaptureLifecycle": true,
+          "deviceCalls": {
+            "label": "Device calls and arguments",
+            "default": false
+          },
+          "deviceResponses": false,
+          "streamTimingAndDroppedFrames": false,
+          "routineCallsAndDeviceLockTiming": false
+        }
+      },
+      "definitionLevel": {
+        "label": "CMTR and CMTB messages",
+        "default": "Info",
+        "choices": [
+          "Trace",
+          "Debug",
+          "Info",
+          "Warning",
+          "Error",
+          "Critical"
+        ]
+      }
+    }
+  }
+}

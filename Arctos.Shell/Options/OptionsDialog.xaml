@@ -1,0 +1,23 @@
+<Window x:Class="Arctos.Shell.Options.OptionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Options" Width="960" Height="680" MinWidth="680" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="14" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource ToolWindowBorderBrush}">
+            <DockPanel>
+                <Button x:Name="DefaultsButton" DockPanel.Dock="Left" Padding="12,5"
+                        Click="Restore" Content="Restore Defaults" ToolTip="Reset all sections"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="OkButton" IsDefault="True" Click="Accept" MinWidth="84" Padding="12,5" Content="OK" />
+                    <Button x:Name="CancelButton" IsCancel="True" Click="Cancel" MinWidth="84" Padding="12,5"
+                            Margin="8,0" Content="Cancel"/>
+                    <Button x:Name="ApplyButton" Click="Apply" MinWidth="84" Padding="12,5" Content="Apply" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ContentControl x:Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </DockPanel>
+</Window>

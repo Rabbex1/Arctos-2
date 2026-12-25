@@ -1,4 +1,7 @@
 using Arctos.Forms;
+using Arctos.Options;
+using Arctos.Shell.Options;
+using CommunityToolkit.Mvvm.Messaging;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
@@ -23,6 +26,40 @@ public partial class MainWindow : Window
         foreach (var input in Inputs) { input.EditorBackground = background; input.EditorForeground = foreground; }
     }
 
+    private readonly App _host = (App)Application.Current;
+
+    private void OpenOptions(object sender, RoutedEventArgs e)
+    {
+        new OptionsDialog(_host.Options, PreviewAppearance) { Owner = this }.ShowDialog();
+    }
+
+    private void PreviewAppearance(OptionsSnapshot values)
+    {
+        var dark = values.Get<string>("appearance.theme") switch
+        {
+            "dark" => true,
+            "light" => false,
+            _ => SystemColors.WindowColor.R < 128
+        };
+        Background = dark ? Brushes.DimGray : Brushes.WhiteSmoke;
+        Foreground = dark ? Brushes.White : Brushes.Black;
+        SolidColorBrush SyntaxBrush(string name)
+        {
+            InputBrushFormat.TryParseColor(values.Get<string>("editor.syntaxColours." + name), out var color, out _);
+            return new SolidColorBrush(Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue));
+        }
+        Keyword.Foreground = SyntaxBrush("keyword");
+        Comment.Foreground = SyntaxBrush("comment");
+        CodeSample.FontFamily = new FontFamily(values.Get<string>("editor.font"));
+        CodeSample.FontSize = values.Get<int>("editor.fontSize");
+    }
+
+    private void ApplyOptions(OptionsSnapshot values)
+    {
+        PreviewAppearance(values);
+        Title = $"Arctos Forms • {values.Get<int>("editor.fontSize")} pt • {values.Get<string>("deviceLogging.mode")}";
+    }
+
     public MainWindow()
     {
         Inputs =
@@ -38,6 +75,10 @@ public partial class MainWindow : Window
         ];
         InitializeComponent();
         DataContext = this;
+        _host.Messenger.Register<MainWindow, SettingsChangedMessage>(this, static (window, message) =>
+            window.Dispatcher.Invoke(() => window.ApplyOptions(message.Current)));
+        ApplyOptions(_host.Options.Current);
+        Closed += (_, _) => _host.Messenger.UnregisterAll(this);
     }
 
     public ObservableCollection<InputBrushVM> Inputs { get; }

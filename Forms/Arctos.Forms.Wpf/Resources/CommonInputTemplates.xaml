@@ -94,7 +94,7 @@
             </Grid.ColumnDefinitions>
             <Border Grid.Column="1" BorderBrush="{StaticResource ToolWindowBorderBrush}" BorderThickness="1">
                 <colorPicker:PortableColorPicker SmallChange="5"
-                                                 SelectedColor="{Binding Value, Mode=TwoWay, Converter={StaticResource InputColorValueConverter}}"
+                                                 MinHeight="28" SelectedColor="{Binding Value, Mode=TwoWay, Converter={StaticResource InputColorValueConverter}}"
                                                  ShowAlpha="True">
                     <colorPicker:PortableColorPicker.Style>
                         <Style TargetType="{x:Type colorPicker:PortableColorPicker}" BasedOn="{StaticResource DefaultColorPickerStyle}">

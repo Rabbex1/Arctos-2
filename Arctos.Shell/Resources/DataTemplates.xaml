@@ -6,7 +6,6 @@
                     xmlns:menu="clr-namespace:Arctos.Shell.Menu"
                     xmlns:selectors="clr-namespace:Arctos.Shell.Selectors"
                     xmlns:toolbar="clr-namespace:Arctos.Shell.Toolbar"
-                    xmlns:options="clr-namespace:Arctos.Shell.Options"
                     xmlns:dialogs="clr-namespace:Arctos.Shell.Dialogs">
 
     <valueConverters:StringToResourceConverter x:Key="String2Resource" />
@@ -85,7 +84,6 @@
     <dialogs:SaveChangesDialogView x:Key="{x:Type dialogs:SaveChangesDialogVM}" x:Shared="False"/>
     <dialogs:MessageBoxDialogView x:Key="{x:Type dialogs:MessageBoxDialogVM}" x:Shared="False"/>
 
-    <options:OptionsDialogView x:Key="{x:Type options:OptionsDialogVM}" x:Shared="False"/>
 
 
 </ResourceDictionary>

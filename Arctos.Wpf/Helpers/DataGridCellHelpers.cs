@@ -1,6 +1,8 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using DataGrid = System.Windows.Controls.DataGrid;
+using DataGridCell = System.Windows.Controls.DataGridCell;
 using System.Windows.Media;
 
 namespace Arctos.Wpf.Helpers

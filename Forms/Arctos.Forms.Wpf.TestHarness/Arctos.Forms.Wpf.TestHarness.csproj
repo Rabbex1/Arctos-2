@@ -9,5 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Arctos.Forms\Arctos.Forms.csproj" />
     <ProjectReference Include="..\Arctos.Forms.Wpf\Arctos.Forms.Wpf.csproj" />
+    <ProjectReference Include="..\..\Arctos.Shell\Arctos.Shell.csproj" />
+    <None Update="settings.defaults.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
